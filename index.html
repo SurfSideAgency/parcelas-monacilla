@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terrenos La Monacilla - Análisis de Inversión</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a4d6f;
+            --primary-light: #2a6d9f;
+            --accent: #d4af37;
+            --accent-dark: #b8952e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f172a;
+            --bg-medium: #1e293b;
+            --bg-light: #334155;
+            --text-light: #f8fafc;
+            --text-gray: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-medium) 100%);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .background-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.1;
+        }
+
+        .shape {
+            position: absolute;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) {
+            width: 400px;
+            height: 400px;
+            top: -200px;
+            right: -200px;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            bottom: -150px;
+            left: -150px;
+            animation-delay: 7s;
+        }
+
+        .shape:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            top: 50%;
+            left: 50%;
+            animation-delay: 14s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(50px, -50px) rotate(120deg); }
+            66% { transform: translate(-30px, 30px) rotate(240deg); }
+        }
+
+        /* Navigation */
+        .nav {
+            position: sticky;
+            top: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 1.5rem 2rem;
+            z-index: 100;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+            cursor: pointer;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .nav-link.active {
+            color: var(--accent);
+        }
+
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        /* Main Content */
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 4rem 0 6rem;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            letter-spacing: -2px;
+        }
+
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, var(--accent), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-gray);
+            margin-bottom: 3rem;
+            font-weight: 300;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.3s; }
+        .stat-card:nth-child(2) { animation-delay: 0.4s; }
+        .stat-card:nth-child(3) { animation-delay: 0.5s; }
+        .stat-card:nth-child(4) { animation-delay: 0.6s; }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.2);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-description {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            font-weight: 300;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 5rem;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--accent);
+            opacity: 0.3;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        /* Top Opportunities */
+        .opportunities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .opportunity-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .opportunity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--accent), var(--primary-light));
+        }
+
+        .opportunity-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 30px 80px rgba(212, 175, 55, 0.3);
+        }
+
+        .opportunity-header {
+            padding: 2rem;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(42, 109, 159, 0.1));
+        }
+
+        .medal {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .opportunity-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .opportunity-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .opportunity-body {
+            padding: 0 2rem 2rem;
+        }
+
+        .opportunity-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .opportunity-detail:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        .detail-value {
+            font-weight: 700;
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        .price-badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--success);
+            color: white;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Table Section */
+        .table-container {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .filter-bar {
+            padding: 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            background: transparent;
+            color: var(--text-gray);
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Manrope', sans-serif;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: var(--accent);
+            color: var(--bg-dark);
+            border-color: var(--accent);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        th {
+            padding: 1.5rem 1rem;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        td {
+            padding: 1.5rem 1rem;
+            color: var(--text-light);
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        .price-cell {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .price-m2-cell {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .opportunity-row {
+            background: rgba(16, 185, 129, 0.1) !important;
+        }
+
+        .expensive-row {
+            background: rgba(239, 68, 68, 0.1) !important;
+        }
+
+        .view-link {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: var(--bg-dark);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .view-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-container {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: var(--text-light);
+        }
+
+        /* Recommendations */
+        .recommendations {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .recommendation-card {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 2rem;
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .recommendation-card:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.2);
+        }
+
+        .recommendation-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .recommendation-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-light);
+        }
+
+        .recommendation-text {
+            color: var(--text-gray);
+            line-height: 1.6;
+        }
+
+        .recommendation-highlight {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            margin-top: 5rem;
+        }
+
+        .footer-text {
+            color: var(--text-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .opportunities-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scroll Indicator */
+        .scroll-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent), var(--primary-light));
+            z-index: 1000;
+            transition: width 0.1s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const parcelas = [
+            { ranking: 1, nombre: "Urb. Residencial La Monacilla", precio: 85000, metros: 800, precioM2: 106.25, enlace: "https://www.idealista.com/inmueble/98675183/" },
+            { ranking: 2, nombre: "Calle Serranía de Ronda", precio: 60000, metros: 500, precioM2: 120.00, enlace: "https://www.idealista.com/inmueble/106553325/" },
+            { ranking: 3, nombre: "Calle Aneto, 37", precio: 97750, metros: 810, precioM2: 120.68, enlace: "https://www.idealista.com/inmueble/109837509/" },
+            { ranking: 4, nombre: "Av. Montes de Toledo, 86", precio: 110000, metros: 868, precioM2: 126.73, enlace: "https://www.idealista.com/inmueble/108258263/" },
+            { ranking: 5, nombre: "Av. Picos de Europa, 147", precio: 116900, metros: 900, precioM2: 129.89, enlace: "https://www.idealista.com/inmueble/107516880/" },
+            { ranking: 6, nombre: "Calle Aneto, 78", precio: 109000, metros: 802, precioM2: 135.91, enlace: "https://www.idealista.com/inmueble/105094884/" },
+            { ranking: 7, nombre: "Av. Picos de Europa, 89", precio: 121000, metros: 853, precioM2: 141.85, enlace: "https://www.idealista.com/inmueble/98462845/" },
+            { ranking: 8, nombre: "Calle Moncayo S/N", precio: 77000, metros: 506, precioM2: 152.17, enlace: "https://www.idealista.com/inmueble/86454319/" },
+            { ranking: 9, nombre: "Av. Picos de Europa, 35", precio: 145000, metros: 946, precioM2: 153.28, enlace: "https://www.idealista.com/inmueble/109551003/" },
+            { ranking: 10, nombre: "Av. Picos de Europa, 107", precio: 123000, metros: 800, precioM2: 153.75, enlace: "https://www.idealista.com/inmueble/109613099/" },
+            { ranking: 11, nombre: "Av. Montes de Toledo, 159", precio: 129900, metros: 810, precioM2: 160.37, enlace: "https://www.idealista.com/inmueble/107421510/" },
+            { ranking: 12, nombre: "Calle Sierra de Aracena", precio: 83500, metros: 504, precioM2: 165.67, enlace: "https://www.idealista.com/inmueble/107229655/" },
+            { ranking: 13, nombre: "C/ Sierra de Aracena, 39", precio: 90000, metros: 535, precioM2: 168.22, enlace: "https://www.idealista.com/inmueble/104477242/" },
+            { ranking: 14, nombre: "C/ Sierra de Aracena, 1", precio: 90000, metros: 506, precioM2: 177.87, enlace: "https://www.idealista.com/inmueble/104477225/" },
+            { ranking: 15, nombre: "Calle Veleta S/N", precio: 95000, metros: 510, precioM2: 186.27, enlace: "https://www.idealista.com/inmueble/108080395/" },
+            { ranking: 16, nombre: "Calle Aneto, 14", precio: 160000, metros: 810, precioM2: 197.53, enlace: "https://www.idealista.com/inmueble/109438096/" }
+        ];
+
+        const formatCurrency = (num) => {
+            return new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(num);
+        };
+
+        const ScrollIndicator = () => {
+            const [scrollWidth, setScrollWidth] = useState(0);
+
+            useEffect(() => {
+                const handleScroll = () => {
+                    const winScroll = document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const scrolled = (winScroll / height) * 100;
+                    setScrollWidth(scrolled);
+                };
+
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            return <div className="scroll-indicator" style={{width: `${scrollWidth}%`}}></div>;
+        };
+
+        const Nav = () => {
+            const [activeSection, setActiveSection] = useState('home');
+
+            const scrollToSection = (id) => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                    setActiveSection(id);
+                }
+            };
+
+            return (
+                <nav className="nav">
+                    <div className="nav-content">
+                        <div className="logo">La Monacilla</div>
+                        <div className="nav-links">
+                            <span className={`nav-link ${activeSection === 'home' ? 'active' : ''}`} onClick={() => scrollToSection('home')}>Inicio</span>
+                            <span className={`nav-link ${activeSection === 'overview' ? 'active' : ''}`} onClick={() => scrollToSection('overview')}>Análisis</span>
+                            <span className={`nav-link ${activeSection === 'opportunities' ? 'active' : ''}`} onClick={() => scrollToSection('opportunities')}>Oportunidades</span>
+                            <span className={`nav-link ${activeSection === 'listings' ? 'active' : ''}`} onClick={() => scrollToSection('listings')}>Listado</span>
+                        </div>
+                    </div>
+                </nav>
+            );
+        };
+
+        const Hero = () => {
+            return (
+                <section id="home" className="hero">
+                    <h1 className="hero-title">
+                        Terrenos en <span className="gradient-text">La Monacilla</span>
+                    </h1>
+                    <p className="hero-subtitle">Aljaraque, Huelva • Análisis de Inversión Inmobiliaria</p>
+                </section>
+            );
+        };
+
+        const Stats = () => {
+            const avgPrice = Math.round(parcelas.reduce((sum, p) => sum + p.precio, 0) / parcelas.length);
+            const avgSize = Math.round(parcelas.reduce((sum, p) => sum + p.metros, 0) / parcelas.length);
+            const avgPriceM2 = Math.round(parcelas.reduce((sum, p) => sum + p.precioM2, 0) / parcelas.length);
+            const minPriceM2 = Math.min(...parcelas.map(p => p.precioM2));
+
+            return (
+                <div className="stats-grid">
+                    <div className="stat-card">
+                        <div className="stat-label">Terrenos Analizados</div>
+                        <div className="stat-value">{parcelas.length}</div>
+                        <div className="stat-description">Parcelas disponibles</div>
+                    </div>
+                    <div className="stat-card">
+                        <div className="stat-label">Precio Medio</div>
+                        <div className="stat-value">{formatCurrency(avgPrice)}</div>
+                        <div className="stat-description">Superficie media: {avgSize} m²</div>
+                    </div>
+                    <div className="stat-card">
+                        <div className="stat-label">€/m² Medio</div>
+                        <div className="stat-value">{avgPriceM2} €</div>
+                        <div className="stat-description">Rango: 106 - 209 €/m²</div>
+                    </div>
+                    <div className="stat-card">
+                        <div className="stat-label">Mejor Precio/m²</div>
+                        <div className="stat-value">{minPriceM2.toFixed(0)} €</div>
+                        <div className="stat-description">Oportunidad destacada</div>
+                    </div>
+                </div>
+            );
+        };
+
+        const Opportunities = () => {
+            const topThree = parcelas.slice(0, 3);
+            const medals = ['🏆', '🥈', '🥉'];
+            const labels = ['TOP 1', 'TOP 2', 'TOP 3'];
+
+            return (
+                <section id="opportunities" className="section">
+                    <div className="section-header">
+                        <div className="section-number">01</div>
+                        <h2 className="section-title">Mejores Oportunidades</h2>
+                    </div>
+                    <div className="opportunities-grid">
+                        {topThree.map((parcela, idx) => (
+                            <div key={parcela.ranking} className="opportunity-card">
+                                <div className="opportunity-header">
+                                    <span className="medal">{medals[idx]}</span>
+                                    <div style={{fontSize: '0.9rem', fontWeight: '800', color: 'var(--accent)', letterSpacing: '2px', marginBottom: '0.5rem'}}>{labels[idx]}</div>
+                                    <h3 className="opportunity-title">{parcela.nombre}</h3>
+                                    <div className="opportunity-price">{formatCurrency(parcela.precio)}</div>
+                                </div>
+                                <div className="opportunity-body">
+                                    <div className="opportunity-detail">
+                                        <span className="detail-label">Superficie</span>
+                                        <span className="detail-value">{parcela.metros} m²</span>
+                                    </div>
+                                    <div className="opportunity-detail">
+                                        <span className="detail-label">Precio/m²</span>
+                                        <span className="price-badge">{parcela.precioM2.toFixed(2)} €/m²</span>
+                                    </div>
+                                    <div className="opportunity-detail">
+                                        <span className="detail-label"></span>
+                                        <a href={parcela.enlace} target="_blank" rel="noopener noreferrer" className="view-link">Ver anuncio →</a>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            );
+        };
+
+        const Charts = () => {
+            const chartRef1 = useRef(null);
+            const chartRef2 = useRef(null);
+            const chart1Instance = useRef(null);
+            const chart2Instance = useRef(null);
+
+            useEffect(() => {
+                if (chartRef1.current) {
+                    const ctx = chartRef1.current.getContext('2d');
+                    
+                    if (chart1Instance.current) {
+                        chart1Instance.current.destroy();
+                    }
+
+                    chart1Instance.current = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: parcelas.map(p => `#${p.ranking}`),
+                            datasets: [{
+                                label: 'Precio €/m²',
+                                data: parcelas.map(p => p.precioM2),
+                                backgroundColor: parcelas.map(p => 
+                                    p.precioM2 < 130 ? 'rgba(16, 185, 129, 0.8)' : 
+                                    p.precioM2 > 180 ? 'rgba(239, 68, 68, 0.8)' : 
+                                    'rgba(212, 175, 55, 0.8)'
+                                ),
+                                borderColor: parcelas.map(p => 
+                                    p.precioM2 < 130 ? 'rgb(16, 185, 129)' : 
+                                    p.precioM2 > 180 ? 'rgb(239, 68, 68)' : 
+                                    'rgb(212, 175, 55)'
+                                ),
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                    titleColor: '#d4af37',
+                                    bodyColor: '#f8fafc',
+                                    borderColor: '#d4af37',
+                                    borderWidth: 1,
+                                    padding: 12,
+                                    displayColors: false
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                    ticks: { color: '#cbd5e1', callback: (value) => value + ' €' }
+                                },
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { color: '#cbd5e1' }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (chartRef2.current) {
+                    const ctx = chartRef2.current.getContext('2d');
+                    
+                    if (chart2Instance.current) {
+                        chart2Instance.current.destroy();
+                    }
+
+                    chart2Instance.current = new Chart(ctx, {
+                        type: 'scatter',
+                        data: {
+                            datasets: [{
+                                label: 'Terrenos',
+                                data: parcelas.map(p => ({ x: p.metros, y: p.precio })),
+                                backgroundColor: parcelas.map(p => 
+                                    p.precioM2 < 130 ? 'rgba(16, 185, 129, 0.8)' : 
+                                    p.precioM2 > 180 ? 'rgba(239, 68, 68, 0.8)' : 
+                                    'rgba(212, 175, 55, 0.8)'
+                                ),
+                                borderColor: parcelas.map(p => 
+                                    p.precioM2 < 130 ? 'rgb(16, 185, 129)' : 
+                                    p.precioM2 > 180 ? 'rgb(239, 68, 68)' : 
+                                    'rgb(212, 175, 55)'
+                                ),
+                                borderWidth: 2,
+                                pointRadius: 8,
+                                pointHoverRadius: 12
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                                    titleColor: '#d4af37',
+                                    bodyColor: '#f8fafc',
+                                    borderColor: '#d4af37',
+                                    borderWidth: 1,
+                                    padding: 12,
+                                    displayColors: false,
+                                    callbacks: {
+                                        label: (context) => {
+                                            const p = parcelas[context.dataIndex];
+                                            return [`${p.nombre}`, `Precio: ${formatCurrency(p.precio)}`, `Superficie: ${p.metros} m²`];
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                    ticks: { color: '#cbd5e1', callback: (value) => formatCurrency(value) },
+                                    title: { display: true, text: 'Precio', color: '#d4af37', font: { size: 14, weight: 'bold' } }
+                                },
+                                x: {
+                                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                    ticks: { color: '#cbd5e1', callback: (value) => value + ' m²' },
+                                    title: { display: true, text: 'Superficie', color: '#d4af37', font: { size: 14, weight: 'bold' } }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (chart1Instance.current) chart1Instance.current.destroy();
+                    if (chart2Instance.current) chart2Instance.current.destroy();
+                };
+            }, []);
+
+            return (
+                <section id="overview" className="section">
+                    <div className="section-header">
+                        <div className="section-number">02</div>
+                        <h2 className="section-title">Análisis Visual</h2>
+                    </div>
+                    <div className="charts-grid">
+                        <div className="chart-container">
+                            <h3 className="chart-title">Comparativa de Precios €/m²</h3>
+                            <canvas ref={chartRef1}></canvas>
+                        </div>
+                        <div className="chart-container">
+                            <h3 className="chart-title">Precio vs Superficie</h3>
+                            <canvas ref={chartRef2}></canvas>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Listings = () => {
+            const [filter, setFilter] = useState('all');
+            
+            const filteredParcelas = parcelas.filter(p => {
+                if (filter === 'opportunities') return p.precioM2 < 130;
+                if (filter === 'expensive') return p.precioM2 > 180;
+                return true;
+            });
+
+            return (
+                <section id="listings" className="section">
+                    <div className="section-header">
+                        <div className="section-number">03</div>
+                        <h2 className="section-title">Listado Completo</h2>
+                    </div>
+                    
+                    <div className="table-container">
+                        <div className="filter-bar">
+                            <button className={`filter-btn ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
+                                Todos ({parcelas.length})
+                            </button>
+                            <button className={`filter-btn ${filter === 'opportunities' ? 'active' : ''}`} onClick={() => setFilter('opportunities')}>
+                                Oportunidades ({parcelas.filter(p => p.precioM2 < 130).length})
+                            </button>
+                            <button className={`filter-btn ${filter === 'expensive' ? 'active' : ''}`} onClick={() => setFilter('expensive')}>
+                                Caros ({parcelas.filter(p => p.precioM2 > 180).length})
+                            </button>
+                        </div>
+                        
+                        <div className="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Ubicación</th>
+                                        <th style={{textAlign: 'right'}}>Precio</th>
+                                        <th style={{textAlign: 'center'}}>Superficie</th>
+                                        <th style={{textAlign: 'center'}}>€/m²</th>
+                                        <th style={{textAlign: 'center'}}>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {filteredParcelas.map(p => {
+                                        const rowClass = p.precioM2 < 130 ? 'opportunity-row' : p.precioM2 > 180 ? 'expensive-row' : '';
+                                        return (
+                                            <tr key={p.ranking} className={rowClass}>
+                                                <td>
+                                                    <span className="rank-badge">{p.ranking}</span>
+                                                </td>
+                                                <td>{p.nombre}</td>
+                                                <td className="price-cell" style={{textAlign: 'right'}}>{formatCurrency(p.precio)}</td>
+                                                <td style={{textAlign: 'center'}}>{p.metros} m²</td>
+                                                <td className="price-m2-cell" style={{textAlign: 'center'}}>{p.precioM2.toFixed(2)} €</td>
+                                                <td style={{textAlign: 'center'}}>
+                                                    <a href={p.enlace} target="_blank" rel="noopener noreferrer" className="view-link">Ver →</a>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Recommendations = () => {
+            return (
+                <section className="section">
+                    <div className="section-header">
+                        <div className="section-number">04</div>
+                        <h2 className="section-title">Recomendaciones</h2>
+                    </div>
+                    <div className="recommendations">
+                        <div className="recommendation-card">
+                            <div className="recommendation-icon">🎯</div>
+                            <h3 className="recommendation-title">Criterio de Precio</h3>
+                            <p className="recommendation-text">
+                                Priorizar terrenos por debajo de <span className="recommendation-highlight">130 €/m²</span> para maximizar la rentabilidad de la inversión.
+                            </p>
+                        </div>
+                        <div className="recommendation-card">
+                            <div className="recommendation-icon">📐</div>
+                            <h3 className="recommendation-title">Superficie Óptima</h3>
+                            <p className="recommendation-text">
+                                Las superficies entre <span className="recommendation-highlight">750-850 m²</span> ofrecen el mejor equilibrio para vivienda unifamiliar.
+                            </p>
+                        </div>
+                        <div className="recommendation-card">
+                            <div className="recommendation-icon">🔍</div>
+                            <h3 className="recommendation-title">Estrategia de Visitas</h3>
+                            <p className="recommendation-text">
+                                Centrar las visitas en <span className="recommendation-highlight">3-4 parcelas</span> bien seleccionadas del top de oportunidades.
+                            </p>
+                        </div>
+                        <div className="recommendation-card">
+                            <div className="recommendation-icon">⚠️</div>
+                            <h3 className="recommendation-title">Evitar Sobreprecio</h3>
+                            <p className="recommendation-text">
+                                Descartar opciones por encima de <span className="recommendation-highlight">180 €/m²</span> salvo justificación clara de valor añadido.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => {
+            return (
+                <footer className="footer">
+                    <p className="footer-text">© 2024 Análisis La Monacilla • Aljaraque, Huelva</p>
+                </footer>
+            );
+        };
+
+        const App = () => {
+            return (
+                <div className="app-container">
+                    <div className="background-shapes">
+                        <div className="shape"></div>
+                        <div className="shape"></div>
+                        <div className="shape"></div>
+                    </div>
+                    <ScrollIndicator />
+                    <Nav />
+                    <main className="main-content">
+                        <Hero />
+                        <Stats />
+                        <Opportunities />
+                        <Charts />
+                        <Listings />
+                        <Recommendations />
+                    </main>
+                    <Footer />
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
